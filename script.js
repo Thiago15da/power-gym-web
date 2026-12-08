@@ -13,18 +13,21 @@
   const bar3 = document.getElementById('bar3');
 
   if (hamburger && mobileMenu) {
-    hamburger.addEventListener('click', () => {
-      const isOpen = !mobileMenu.classList.contains('hidden');
-      mobileMenu.classList.toggle('hidden');
-      hamburger.setAttribute('aria-expanded', String(!isOpen));
-      if (!isOpen) {
-        bar1.style.transform = 'translateY(8px) rotate(45deg)';
-        bar2.style.opacity = '0';
-        bar3.style.transform = 'translateY(-8px) rotate(-45deg)';
-      } else {
-        bar1.style.transform = '';
-        bar2.style.opacity = '';
-        bar3.style.transform = '';
+    function setMenu(open) {
+      mobileMenu.classList.toggle('hidden', !open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      hamburger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      bar1.style.transform = open ? 'translateY(8px) rotate(45deg)' : '';
+      bar2.style.opacity = open ? '0' : '';
+      bar3.style.transform = open ? 'translateY(-8px) rotate(-45deg)' : '';
+    }
+
+    hamburger.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
+    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+        setMenu(false);
+        hamburger.focus();
       }
     });
   }
@@ -46,39 +49,36 @@
   /* ── Contact form → WhatsApp ── */
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const nombre   = (document.getElementById('nombre')   || {}).value || '';
-      const telefono = (document.getElementById('telefono') || {}).value || '';
-      const interes  = (document.getElementById('interes')  || {}).value || '';
-      const mensaje  = (document.getElementById('mensaje')  || {}).value || '';
+    const { nombre, telefono, sede, plan, interes, mensaje } = contactForm.elements;
+    const sedeNumbers = new Map([
+      ['central', '595974978876'], ['remansito', '595981921538'], ['artes-marciales', '595974978876'],
+    ]);
+    const requestedPlan = new URLSearchParams(location.search).get('plan');
+    if (Array.from(plan.options).some(option => option.value === requestedPlan)) plan.value = requestedPlan;
 
-      let msg = `*Power Gym — Nueva Consulta*\n\n`;
-      msg += `*Nombre:* ${nombre}\n`;
-      msg += `*Teléfono:* ${telefono}\n`;
-      if (interes) msg += `*Interés:* ${interes}\n`;
-      if (mensaje) msg += `*Mensaje:* ${mensaje}`;
+    contactForm.addEventListener('submit', event => {
+      event.preventDefault();
+      nombre.setCustomValidity(nombre.value.trim() ? '' : 'Escribí tu nombre.');
+      telefono.setCustomValidity(telefono.value.trim() ? '' : 'Escribí tu teléfono.');
+      if (!contactForm.reportValidity()) return;
 
-      window.open(
-        `https://wa.me/595974978876?text=${encodeURIComponent(msg)}`,
-        '_blank',
-        'noopener,noreferrer'
-      );
+      const message = [
+        '*Power Gym — Consulta*', '',
+        `*Sede:* ${sede.selectedOptions[0].textContent}`,
+        `*Nombre:* ${nombre.value.trim()}`, `*Teléfono:* ${telefono.value.trim()}`,
+      ];
+      if (plan.value) message.push(`*Plan:* ${plan.selectedOptions[0].textContent}`);
+      if (interes.value) message.push(`*Interés:* ${interes.value}`);
+      if (mensaje.value.trim()) message.push(`*Mensaje:* ${mensaje.value.trim()}`);
+      const url = `https://wa.me/${sedeNumbers.get(sede.value)}?text=${encodeURIComponent(message.join('\n'))}`;
+      document.getElementById('contact-status').textContent = 'Revisá el mensaje en WhatsApp y envialo para terminar la consulta.';
+      window.open(url, '_blank', 'noopener,noreferrer');
     });
+    for (const field of [nombre, telefono]) {
+      field.addEventListener('input', () => field.setCustomValidity(''));
+    }
+    contactForm.hidden = false;
   }
-
-  /* ── Smooth-scroll for in-page anchor links ── */
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-      const id = this.getAttribute('href').slice(1);
-      const target = document.getElementById(id);
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (mobileMenu) mobileMenu.classList.add('hidden');
-      }
-    });
-  });
 
   /* ── Highlight active nav link by current page ── */
   const page = window.location.pathname.split('/').pop() || 'index.html';
@@ -90,6 +90,7 @@
   });
 
   /* ── Intersection Observer: fade-up on scroll ── */
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const observer = new IntersectionObserver(
     entries => entries.forEach(entry => {
       if (entry.isIntersecting) {
