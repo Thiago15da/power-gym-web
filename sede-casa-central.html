@@ -76,6 +76,7 @@
 </head>
 
 <body class="bg-gym-900 font-body text-white">
+<a class="site-skip" href="#main-content">Ir al contenido</a>
 
 <!-- HEADER -->
 <header class="fixed top-0 left-0 right-0 z-50 bg-black border-b-2 border-brand">
@@ -109,7 +110,7 @@
       <li><a href="index.html"  class="block px-6 py-4 text-white hover:text-brand hover:bg-gym-700 border-b border-gym-500 transition-colors">Inicio</a></li>
       <li><a href="planes.html" class="block px-6 py-4 text-white hover:text-brand hover:bg-gym-700 border-b border-gym-500 transition-colors">Planes</a></li>
       <li>
-        <button id="mobile-sedes-btn" class="w-full flex justify-between items-center px-6 py-4 text-brand border-b border-gym-500" aria-expanded="false">
+        <button id="mobile-sedes-btn" aria-controls="mobile-sedes" class="w-full flex justify-between items-center px-6 py-4 text-brand border-b border-gym-500" aria-expanded="false">
           Sedes <i class="fas fa-chevron-down text-xs" id="sedes-icon"></i>
         </button>
         <ul id="mobile-sedes" class="hidden bg-black list-none">
@@ -123,7 +124,7 @@
   </div>
 </header>
 
-<main>
+<main id="main-content">
 
 <!-- HERO SEDE -->
 <section class="relative pt-16 min-h-[420px] flex items-end pb-16 overflow-hidden" aria-label="Casa Central">
